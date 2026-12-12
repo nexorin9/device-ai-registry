@@ -1,0 +1,27 @@
+{
+  "_comment": "院内已通过合规审批的设备固件 SHA-256 白名单（脱敏样例）。FirmwareSignatureTransformer 在 @PostConstruct 阶段一次性加载到内存。change_type=firmware_push 推送时，event.firmware_hash 不在本文件的 approved_hashes 内一律拒收入 DLQ。算法升级（algorithm_update）/ 回滚（rollback）不触发本表。新增固件请走设备科 + 信息科会签后改本文件 + 重启服务。",
+  "_schema_version": "2026-10-15",
+  "entries": [
+    {
+      "algorithm_id": "algo-ct-lung-nodule-v2",
+      "approved_hashes": [
+        "<EXAMPLE_SHA256_FW_CT_2_4_1>",
+        "<EXAMPLE_SHA256_FW_CT_2_3_8>"
+      ]
+    },
+    {
+      "algorithm_id": "algo-mr-stroke-v3",
+      "approved_hashes": [
+        "<EXAMPLE_SHA256_FW_MR_3_2_0>"
+      ]
+    },
+    {
+      "algorithm_id": "algo-monitor-afib-v1",
+      "approved_hashes": [
+        "<EXAMPLE_SHA256_FW_MON_1_5_3>",
+        "<EXAMPLE_SHA256_FW_MON_1_5_2>",
+        "<EXAMPLE_SHA256_FW_MON_1_4_9>"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "_comment": "院内已准入的设备 AI 算法白名单 —— 脱敏样例。WhitelistTransformer 在 @PostConstruct 阶段一次性加载到内存；任何不在此清单的 algorithmId 一律拒收入 DLQ。新增 / 撤销算法请走信息科审批流程后改本文件 + 重启服务。",
+  "_schema_version": "2026-10-15",
+  "entries": [
+    {
+      "algorithm_id": "algo-ct-lung-nodule-v2",
+      "vendor": "<EXAMPLE_VENDOR_CT>",
+      "model": "lung-nodule-detector",
+      "version": "2.4.1",
+      "approved_at": "2026-04-12"
+    },
+    {
+      "algorithm_id": "algo-ct-coronary-cta-v1",
+      "vendor": "<EXAMPLE_VENDOR_CT>",
+      "model": "coronary-cta-segmentation",
+      "version": "1.7.0",
+      "approved_at": "2026-06-03"
+    },
+    {
+      "algorithm_id": "algo-mr-stroke-v3",
+      "vendor": "<EXAMPLE_VENDOR_MR>",
+      "model": "stroke-perfusion-analyzer",
+      "version": "3.2.0",
+      "approved_at": "2026-07-21"
+    },
+    {
+      "algorithm_id": "algo-monitor-afib-v1",
+      "vendor": "<EXAMPLE_VENDOR_MONITOR>",
+      "model": "afib-early-warning",
+      "version": "1.5.3",
+      "approved_at": "2026-03-15"
+    },
+    {
+      "algorithm_id": "algo-anesthesia-depth-v2",
+      "vendor": "<EXAMPLE_VENDOR_ANES>",
+      "model": "bispectral-index-predictor",
+      "version": "2.0.1",
+      "approved_at": "2026-08-30"
+    }
+  ]
+}

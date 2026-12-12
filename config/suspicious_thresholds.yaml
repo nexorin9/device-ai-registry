@@ -1,0 +1,21 @@
+# suspicious_thresholds.yaml —— M2 守门链 / M3 守门链的可疑阈值
+#
+# 所有阈值都从这一个文件读，运维改动时无需改代码：
+#   - param_drift_threshold    ParamDriftTransformer 用：新事件与 ai_meta 最近一次注册的字段差比例上限
+#                              超过此值 → 落 DLQ（PARAM_DRIFT）
+#   - call_pattern_zscore      CallPatternTransformer 用：单 algorithm_id + 设备 在滑动窗口内
+#                              调用次数偏离基线的标准差倍数上限
+#                              超过此值 → 落 DLQ（CALL_PATTERN_ANOMALY）
+#   - firmware_hash_required   FirmwareSignatureTransformer 用：change_type=firmware_push 时
+#                              是否强制要求 firmware_hash 字段非空
+#                              true → 缺失即 DLQ（FIRMWARE_HASH_MISSING）
+#
+# 改动本文件后建议重启服务（@PostConstruct 阶段一次性加载到内存；运行期不变更）。
+# 注释键（_comment / _schema_version）不被读取。
+
+param_drift_threshold: 0.30      # 30%：上层医疗机构常见保守值；CT 重建参数 / 推理阈值改动 > 30% 应走变更流程
+call_pattern_zscore: 5.0         # 5σ：1 万次 / 24h 滑窗下，5σ 偏离对应约 0.0001% 自然概率，足够排除误报
+firmware_hash_required: true     # true：固件推送不附 SHA-256 视为不完整
+
+_comment: "M2/M3 守门链的阈值集中配置；新增可疑项时往此文件加键即可"
+_schema_version: "2026-10-15"

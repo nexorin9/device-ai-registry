@@ -1,0 +1,70 @@
+# Pipeline 注册表（PipelineManager 启动时读取）。
+#
+# 一台设备厂商通常只推一种 deviceType 的算法 / 固件；这里按设备类型分流到各自 pipeline 线程。
+# device_master_key 前缀是厂商约定的命名规则（CT-* / MR-* / MONITOR-* / ANES-*），
+# 决定 PipelineManager 把这条事件交给哪个线程处理。
+#
+# failure_mode:
+#   CONTINUE   # 异常事件落 DLQ + 写 audit_log 后线程继续处理下一条（默认；生产环境推荐）
+#   THROW      # 异常事件抛出终止本线程（仅调试用），由 PipelineManager 重建时按 isInterrupted 标记停机
+# 改 failure_mode：THROW 可热生效 —— 调 POST /api/pipeline/reload 重建 PipelineThread，
+# PipelineManager 在 reload 路径反序列化为 FailureMode 枚举（未识别值降级为 CONTINUE）。
+#
+# retry_count: transformer / action 层异常的重试次数（这里主要用于热调）。
+# 注意：改 pipeline.yaml 不需要重启服务，PipelineManager 在 @PostConstruct 与 reload 时都会重新加载。
+
+failure_mode: CONTINUE
+retry_count: 0
+dlq_path: logs/failed_events.log
+poll_interval_ms: 500
+
+pipelines:
+  - device_type: CT
+    filter_prefix: "CT-"
+    description: "CT 设备（肺结节、冠脉CTA 等）的算法 / 固件推送"
+    transformer_chain:
+      - com.cf.deviceairegistry.transformer.WhitelistTransformer
+      - com.cf.deviceairegistry.transformer.ParamDriftTransformer
+      - com.cf.deviceairegistry.transformer.FirmwareSignatureTransformer
+      - com.cf.deviceairegistry.transformer.CallPatternTransformer
+      - com.cf.deviceairegistry.transformer.ClassifierTransformer
+    action_chain:
+      - com.cf.deviceairegistry.action.ModelExplainAction
+      - com.cf.deviceairegistry.action.DiffReportAction
+
+  - device_type: MR
+    filter_prefix: "MR-"
+    description: "MR 设备（脑卒中、关节等）的算法 / 固件推送"
+    transformer_chain:
+      - com.cf.deviceairegistry.transformer.WhitelistTransformer
+      - com.cf.deviceairegistry.transformer.ParamDriftTransformer
+      - com.cf.deviceairegistry.transformer.FirmwareSignatureTransformer
+      - com.cf.deviceairegistry.transformer.CallPatternTransformer
+      - com.cf.deviceairegistry.transformer.ClassifierTransformer
+    action_chain:
+      - com.cf.deviceairegistry.action.ModelExplainAction
+      - com.cf.deviceairegistry.action.DiffReportAction
+
+  - device_type: MONITOR
+    filter_prefix: "MONITOR-"
+    description: "床旁监护（房颤 / 早搏等）的算法推送"
+    transformer_chain:
+      - com.cf.deviceairegistry.transformer.WhitelistTransformer
+      - com.cf.deviceairegistry.transformer.ParamDriftTransformer
+      - com.cf.deviceairegistry.transformer.CallPatternTransformer
+      - com.cf.deviceairegistry.transformer.ClassifierTransformer
+    action_chain:
+      - com.cf.deviceairegistry.action.ModelExplainAction
+      - com.cf.deviceairegistry.action.DiffReportAction
+
+  - device_type: ANESTHESIA
+    filter_prefix: "ANES-"
+    description: "麻醉深度 / 肌松监测的算法推送"
+    transformer_chain:
+      - com.cf.deviceairegistry.transformer.WhitelistTransformer
+      - com.cf.deviceairegistry.transformer.ParamDriftTransformer
+      - com.cf.deviceairegistry.transformer.CallPatternTransformer
+      - com.cf.deviceairegistry.transformer.ClassifierTransformer
+    action_chain:
+      - com.cf.deviceairegistry.action.ModelExplainAction
+      - com.cf.deviceairegistry.action.DiffReportAction

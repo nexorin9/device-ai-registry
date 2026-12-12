@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>设备 AI 算法登记与变更追踪</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <h1>设备 AI 算法登记与变更追踪</h1>
+    <span class="topbar-meta" id="serverInfo">常驻服务 · 设备科 / 信息科 · SSE 实时推送</span>
+    <span class="sse-status disconnected" id="sseStatus">未连接</span>
+</header>
+
+<nav class="tabs">
+    <button class="tab-btn active" data-tab="diff">差异对比 (diff)</button>
+    <button class="tab-btn" data-tab="confirm">双人确认 (confirm)</button>
+    <button class="tab-btn" data-tab="lineage">数据血缘 (lineage)</button>
+</nav>
+
+<main>
+
+    <!-- Tab 1: 差异对比 -->
+    <section class="tab-pane active" id="pane-diff">
+        <div class="row-section">
+            <h2>待审核差异</h2>
+            <div id="diffList">
+                <div class="empty-state" id="diffEmpty">
+                    暂无待审核事件。推送一条新事件后，本页将在 5 秒内自动出现差异卡片。
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab 2: 双人确认 -->
+    <section class="tab-pane" id="pane-confirm">
+        <div class="row-section">
+            <h2>待双人硬门禁放行</h2>
+            <div id="confirmList">
+                <div class="empty-state" id="confirmEmpty">
+                    暂无待确认事件。当事件完成 transformer 链后会进入本标签，等待设备科 + 信息科
+                    各点一次确认按钮才能放行。
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab 3: 数据血缘 -->
+    <section class="tab-pane" id="pane-lineage">
+        <div class="row-section">
+            <h2>算法 → 设备 → 检查 → 报告 数据血缘</h2>
+            <div class="lineage-card">
+                <div class="lineage-toolbar">
+                    <label for="lineageEventId">事件 ID：</label>
+                    <input type="text" id="lineageEventId" placeholder="例如 evt-2026-001" style="width: 220px;">
+                    <label for="lineageSince">since：</label>
+                    <input type="date" id="lineageSince">
+                    <label for="lineageUntil">until：</label>
+                    <input type="date" id="lineageUntil">
+                    <button id="lineageRunBtn">推 trace / 跑血缘</button>
+                </div>
+                <div class="lineage-svg-container" id="lineageSvgContainer">
+                    <svg width="100%" height="360" viewBox="0 0 800 360">
+                        <text x="400" y="180" text-anchor="middle" class="legend"
+                              fill="#9ca3af">推送 trace 后将在此渲染算法 → 设备 → 检查 → 报告 有向图</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    设备 AI 算法登记与变更追踪 · 双人硬门禁 + 反 AI 投毒校验链 + 全链路 lineage ·
+    <span id="eventCount">0</span> 个事件
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

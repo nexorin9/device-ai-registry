@@ -1,0 +1,54 @@
+# Runtime data & logs
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+logs/*.log.*
+logs/*.tmp
+logs/*.temp
+
+# Build artifacts
+target/
+build/
+dist/
+*.class
+*.jar
+*.war
+
+# Python (test fixtures, mock HIS)
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node (in case web subdir uses npm)
+node_modules/
+.next/
+.nuxt/
+coverage/
+
+# IDE / editor
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Round metadata — must NOT be published in the GitHub project
+score.json
+discoveries.md
+
+# Do NOT ignore qrcode.jpg — it is part of the published README
+!qrcode.jpg

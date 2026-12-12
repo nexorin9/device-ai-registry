@@ -1,0 +1,61 @@
+server:
+  port: ${APP_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+spring:
+  application:
+    name: device-ai-registry
+  servlet:
+    multipart:
+      max-file-size: 16MB
+      max-request-size: 16MB
+  datasource:
+    driver-class-name: org.sqlite.JDBC
+    url: jdbc:sqlite:${DB_PATH:data/ai_meta.db}
+    hikari:
+      maximum-pool-size: 4
+      connection-timeout: 5000
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: true
+  jackson:
+    default-property-inclusion: non_null
+
+# 业务侧全部走 app.* 命名空间；凭据位必须从环境变量读取，禁止默认值。
+app:
+  db:
+    path: ${DB_PATH:data/ai_meta.db}
+  dlq:
+    path: ${DLQ_PATH:logs/failed_events.log}
+  failure-mode: ${FAILURE_MODE:CONTINUE}    # CONTINUE | THROW
+  retry-count: ${RETRY_COUNT:0}
+  pipeline-config: ${PIPELINE_CONFIG:config/pipeline.yaml}
+
+  his:
+    base-url: ${HIS_BASE_URL:http://127.0.0.1:5000}
+    token: ${HIS_TOKEN:placeholder-his-token}
+    timeout-ms: 5000
+
+  pacs:
+    base-url: ${PACS_BASE_URL:http://127.0.0.1:8081}
+    token: ${PACS_TOKEN:placeholder-pacs-token}
+    timeout-ms: 5000
+
+  # OpenAI-compatible 模型网关（api_role）
+  openai:
+    base-url: ${OPENAI_BASE_URL:http://127.0.0.1:9999}
+    api-key: ${OPENAI_API_KEY:placeholder-openai-key}
+    model: ${OPENAI_MODEL:gpt-3.5-turbo}
+    timeout-ms: ${OPENAI_TIMEOUT:30000}
+
+logging:
+  level:
+    root: INFO
+    com.cf.deviceairegistry: INFO
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

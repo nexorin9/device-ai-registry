@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  结构化日志约定（业务字段）：
+  worker / event_id / algorithm_id / suspicious_score / suspicious_reason / operator / occurred_at
+  这些字段是审计与 lineage 报告的核心，不允许被覆盖或省略。
+-->
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="DLQ_JSON" class="ch.qos.logback.core.FileAppender">
+        <file>logs/failed_events.log</file>
+        <append>true</append>
+        <encoder>
+            <pattern>{"ts":"%d{yyyy-MM-dd HH:mm:ss.SSS}","level":"%level","worker":"%X{worker:-unknown}","event_id":"%X{event_id:-}","algorithm_id":"%X{algorithm_id:-}","device_master_key":"%X{device_master_key:-}","suspicious_score":%X{suspicious_score:-0.0},"operator":%X{operator:-null},"occurred_at":"%d{yyyy-MM-dd HH:mm:ss.SSS}"}%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- pipeline / transformer / action / model 网关运行时日志 -->
+    <appender name="AUDIT_JSON" class="ch.qos.logback.core.FileAppender">
+        <file>logs/audit_pipeline.log</file>
+        <append>true</append>
+        <encoder>
+            <pattern>{"ts":"%d{yyyy-MM-dd HH:mm:ss.SSS}","level":"%level","worker":"%X{worker:-unknown}","event_id":"%X{event_id:-}","algorithm_id":"%X{algorithm_id:-}","device_master_key":"%X{device_master_key:-}","suspicious_score":%X{suspicious_score:-0.0},"reason":"%X{reason:-}","operator":%X{operator:-null},"occurred_at":"%d{yyyy-MM-dd HH:mm:ss.SSS}"}%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="com.cf.deviceairegistry.dlq" level="INFO" additivity="false">
+        <appender-ref ref="DLQ_JSON"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <logger name="com.cf.deviceairegistry.audit" level="INFO" additivity="false">
+        <appender-ref ref="AUDIT_JSON"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <logger name="com.cf.deviceairegistry.pipeline" level="INFO" additivity="false">
+        <appender-ref ref="AUDIT_JSON"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

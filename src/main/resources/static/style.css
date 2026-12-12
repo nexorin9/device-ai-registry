@@ -1,0 +1,396 @@
+/* ============================================================
+ * 设备 AI 算法登记与变更追踪 - 浏览器一屏样式
+ * 中式实务优先：表格 / 状态 chip / 按钮行布局贴近医院信息科
+ * 视觉习惯；不模仿海外 SaaS 风格。
+ * ========================================================== */
+
+/* ---------- 全局重置 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+                 "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    color: #1f2937;
+    background-color: #f3f4f6;
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+/* ---------- 顶部导航 ---------- */
+header.topbar {
+    background-color: #1e3a8a;
+    color: #ffffff;
+    padding: 12px 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+header.topbar h1 {
+    font-size: 18px;
+    font-weight: 600;
+    display: inline-block;
+    margin-right: 24px;
+}
+header.topbar .topbar-meta {
+    font-size: 12px;
+    color: #cbd5e1;
+    display: inline-block;
+}
+header.topbar .sse-status {
+    float: right;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background-color: #334155;
+}
+header.topbar .sse-status.connected { background-color: #059669; }
+header.topbar .sse-status.disconnected { background-color: #dc2626; }
+
+/* ---------- Tab 切换 ---------- */
+nav.tabs {
+    display: flex;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0 24px;
+    position: sticky;
+    top: 48px;
+    z-index: 99;
+}
+nav.tabs button.tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #4b5563;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+nav.tabs button.tab-btn:hover { color: #1e3a8a; }
+nav.tabs button.tab-btn.active {
+    color: #1e3a8a;
+    border-bottom-color: #1e3a8a;
+}
+
+/* ---------- 主容器 ---------- */
+main { padding: 20px 24px; max-width: 1280px; margin: 0 auto; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+.empty-state {
+    text-align: center;
+    color: #9ca3af;
+    padding: 60px 20px;
+    font-size: 14px;
+    background-color: #ffffff;
+    border: 1px dashed #d1d5db;
+    border-radius: 8px;
+}
+
+/* ============================================================
+ * 状态 chip —— 8 状态色彩统一管理
+ * ========================================================== */
+.chip {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 12px;
+    color: #ffffff;
+    line-height: 1.4;
+    white-space: nowrap;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+}
+.chip-queued             { background-color: #9ca3af; }   /* 灰 */
+.chip-transforming       { background-color: #3b82f6; }   /* 蓝 */
+.chip-action_triggering  { background-color: #8b5cf6; }   /* 紫 */
+.chip-awaiting_two_man   { background-color: #f59e0b; }   /* 橙 */
+.chip-registered         { background-color: #10b981; }   /* 绿 */
+.chip-dlq                { background-color: #ef4444; }   /* 红 */
+.chip-awaiting_ai        { background-color: #64748b; }   /* 蓝灰 */
+.chip-filtered           {
+    background-color: #9ca3af;                                /* 灰 */
+    text-decoration: line-through;                            /* + 删除线 */
+    text-decoration-thickness: 2px;
+}
+
+/* ============================================================
+ * Diff 卡片
+ * ========================================================== */
+.diff-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.diff-card .diff-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f3f4f6;
+}
+.diff-card .diff-header .diff-meta { font-size: 13px; color: #4b5563; }
+.diff-card .diff-header .diff-meta strong { color: #1f2937; }
+
+.diff-card .diff-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 12px 0 6px 0;
+}
+.diff-card .diff-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+}
+.diff-card .diff-table th,
+.diff-card .diff-table td {
+    padding: 6px 10px;
+    text-align: left;
+    border-bottom: 1px solid #f3f4f6;
+}
+.diff-card .diff-table th {
+    background-color: #f9fafb;
+    font-weight: 600;
+    color: #4b5563;
+    width: 28%;
+}
+.diff-card .diff-table td.changed-old {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    text-decoration: line-through;
+}
+.diff-card .diff-table td.changed-new {
+    background-color: #f0fdf4;
+    color: #15803d;
+    font-weight: 600;
+}
+.diff-card .diff-table td.unchanged { color: #4b5563; }
+
+.diff-card .ai-explain {
+    background-color: #f8fafc;
+    border-left: 3px solid #3b82f6;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.diff-card .ai-explain .ai-fallback-flag {
+    display: inline-block;
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    margin-left: 6px;
+}
+.diff-card .ai-explain .field-row { margin: 4px 0; }
+.diff-card .ai-explain .field-label { color: #6b7280; font-weight: 500; }
+
+/* ============================================================
+ * Confirm 卡片
+ * ========================================================== */
+.confirm-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+}
+.confirm-card .confirm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.confirm-card .confirm-event-id {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: #4b5563;
+}
+.confirm-card .confirm-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+.confirm-card .confirm-buttons button {
+    flex: 1;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #1f2937;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.confirm-card .confirm-buttons button:hover:not(:disabled) {
+    border-color: #1e3a8a;
+    background-color: #eff6ff;
+}
+.confirm-card .confirm-buttons button:disabled {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+    border-color: #e5e7eb;
+}
+.confirm-card .confirm-buttons button.btn-device.clicked {
+    background-color: #1e3a8a;
+    color: #ffffff;
+    border-color: #1e3a8a;
+}
+.confirm-card .confirm-buttons button.btn-it.clicked {
+    background-color: #059669;
+    color: #ffffff;
+    border-color: #059669;
+}
+.confirm-card .confirm-progress {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 8px;
+}
+
+/* ============================================================
+ * Lineage SVG 容器
+ * ========================================================== */
+.lineage-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+}
+.lineage-card .lineage-toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.lineage-card .lineage-toolbar input,
+.lineage-card .lineage-toolbar button {
+    padding: 6px 12px;
+    font-size: 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: #1f2937;
+}
+.lineage-card .lineage-toolbar button {
+    background-color: #1e3a8a;
+    color: #ffffff;
+    border-color: #1e3a8a;
+    cursor: pointer;
+}
+.lineage-card .lineage-toolbar button:disabled {
+    background-color: #9ca3af;
+    border-color: #9ca3af;
+    cursor: not-allowed;
+}
+.lineage-svg-container {
+    width: 100%;
+    min-height: 360px;
+    background-color: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 6px;
+    overflow-x: auto;
+}
+.lineage-svg-container svg { display: block; }
+.lineage-svg-container .node rect {
+    fill: #ffffff;
+    stroke: #1e3a8a;
+    stroke-width: 1.5;
+}
+.lineage-svg-container .node.highlight rect {
+    fill: #fef3c7;
+    stroke: #b45309;
+    stroke-width: 2.5;
+}
+.lineage-svg-container .node text {
+    font-size: 11px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    fill: #1f2937;
+}
+.lineage-svg-container .edge {
+    fill: none;
+    stroke: #6b7280;
+    stroke-width: 1.2;
+}
+.lineage-svg-container .edge.highlight {
+    stroke: #b45309;
+    stroke-width: 2;
+    stroke-dasharray: 4 2;
+}
+.lineage-svg-container .legend {
+    font-size: 11px;
+    fill: #6b7280;
+}
+/* ModelGateway 标记高亮的图例与角标（Task 20） */
+.lineage-svg-container .node.highlight rect {
+    fill: #fef3c7;
+    stroke: #b45309;
+    stroke-width: 2;
+}
+.lineage-svg-container .node.highlight text:first-of-type {
+    fill: #78350f;
+    font-weight: 600;
+}
+.lineage-svg-container .badge rect {
+    /* 角标底色继承 .node.highlight 的设定；这里只补白底白字 */
+}
+.lineage-svg-container .edge.highlight {
+    stroke: #b45309;
+    stroke-width: 2;
+    stroke-dasharray: 4 2;
+}
+.lineage-legend {
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 4px;
+    color: #78350f;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.lineage-legend .legend-swatch {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    border: 1px solid #b45309;
+}
+.lineage-legend .legend-swatch-node {
+    background: #fbbf24;
+}
+
+/* ============================================================
+ * 通用表格 / 行间距
+ * ========================================================== */
+.row-section { margin-bottom: 24px; }
+.row-section h2 {
+    font-size: 15px;
+    color: #1f2937;
+    margin-bottom: 10px;
+    padding-left: 8px;
+    border-left: 3px solid #1e3a8a;
+}
+footer.footer {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 12px;
+    padding: 24px 0 36px 0;
+}
